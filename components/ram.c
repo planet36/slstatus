@@ -77,9 +77,6 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 	#include <sys/types.h>
 	#include <unistd.h>
 
-	#define LOG1024 10
-	#define pagetok(size, pageshift) (size_t)((size) << ((pageshift) - LOG1024))
-
 	static int
 	update_mem_info(void)
 	{
@@ -92,12 +89,10 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 		if (sysctl(uvmexp_mib, LEN(uvmexp_mib), &uvmexp, &size, NULL, 0) < 0)
 			return -1;
 
-		// TODO: maybe add this: uvmexp.inactive
-		// TODO: maybe use this: uvmexp.npages - uvmexp.active
-		free_bytes = pagetok(uvmexp.free, uvmexp.pageshift) * 1024;
-		total_bytes = pagetok(uvmexp.npages, uvmexp.pageshift) * 1024;
-		// TODO: maybe add this: uvmexp.wired
-		used_bytes = pagetok(uvmexp.active, uvmexp.pageshift) * 1024;
+		/* same as "tot" in top(1) and "All" in systat(1) */
+		free_bytes = (uintmax_t)uvmexp.free << uvmexp.pageshift;
+		total_bytes = (uintmax_t)uvmexp.npages << uvmexp.pageshift;
+		used_bytes = total_bytes - free_bytes;
 
 		return 0;
 	}
