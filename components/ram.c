@@ -105,7 +105,8 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 	static int
 	update_mem_info(void)
 	{
-		unsigned int free_pages, total_pages, active_pages;
+		unsigned int free_pages, total_pages;
+		uintmax_t page_size;
 		size_t len;
 
 		len = sizeof(free_pages);
@@ -118,16 +119,12 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 		                 &total_pages, &len, NULL, 0) < 0 || !len)
 			return -1;
 
-		len = sizeof(active_pages);
-		if (sysctlbyname("vm.stats.vm.v_active_count",
-		                 &active_pages, &len, NULL, 0) < 0 || !len)
-			return -1;
+		page_size = (uintmax_t)getpagesize();
 
-		// TODO: maybe add these: v_cache_count, v_inactive_count
-		free_bytes = free_pages* getpagesize();
-		total_bytes = total_pages * getpagesize();
-		// TODO: maybe add this: v_wire_count
-		used_bytes = active_pages * getpagesize();
+		/* same as "%Phy" in systat(1) -vmstat */
+		free_bytes = (uintmax_t)free_pages * page_size;
+		total_bytes = (uintmax_t)total_pages * page_size;
+		used_bytes = total_bytes - free_bytes;
 
 		return 0;
 	}
