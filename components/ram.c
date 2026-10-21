@@ -90,7 +90,7 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 		size = sizeof(uvmexp);
 
 		if (sysctl(uvmexp_mib, LEN(uvmexp_mib), &uvmexp, &size, NULL, 0) < 0)
-			return NULL;
+			return -1;
 
 		// TODO: maybe add this: uvmexp.inactive
 		// TODO: maybe use this: uvmexp.npages - uvmexp.active
