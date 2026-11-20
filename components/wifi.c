@@ -40,7 +40,7 @@
 			memcpy(&nla, p, sizeof(nla));
 			if (nla.nla_len < NLA_HDRLEN)
 				return NULL;
-			if (nla.nla_type == attr) {
+			if ((nla.nla_type & NLA_TYPE_MASK) == attr) {
 				p += NLA_HDRLEN;
 				*len = nla.nla_len-NLA_HDRLEN;
 				return (size_t)(e-p)>=*len?p:NULL;
