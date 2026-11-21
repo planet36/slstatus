@@ -145,7 +145,7 @@ static constexpr size_t num_right_blocks = sizeof(right_blocks) / sizeof(right_b
 /**
 * A NaN becomes \c 0 and sets \c errno to \c EDOM.
 */
-static void
+static inline void
 clamp(double* x)
 {
     if (isnan(*x))
@@ -164,7 +164,7 @@ clamp(double* x)
 /**
 * \pre \a b is at least \c 1.
 */
-static size_t
+static inline size_t
 map_to_uint(double x, size_t b)
 {
     clamp(&x);
@@ -183,7 +183,7 @@ map_to_uint(double x, size_t b)
 *
 * \a blocks_len is the length of the wide character array used for the meter.
 */
-static void
+static inline void
 calc_meter_segments(double x,
                     size_t meter_width,
                     size_t blocks_len,
