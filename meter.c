@@ -4,6 +4,8 @@
 #include "meter.h"
 #include "util.h"
 
+#include <math.h>
+
 // https://www.unicode.org/charts/PDF/U0000.pdf
 
 static const wchar_t SPACE = 0x0020;
@@ -142,7 +144,7 @@ static const size_t num_right_blocks = LEN(right_blocks);
 static void
 clamp(double* x)
 {
-    if (*x < 0)
+    if (isnan(*x) || *x < 0)
         *x = 0;
     else if (*x > 1)
         *x = 1;
