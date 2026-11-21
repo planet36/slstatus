@@ -58,83 +58,83 @@ static const wchar_t RIGHT_THREE_QUARTERS_BLOCK = 0x1FB8A;
 static const wchar_t RIGHT_SEVEN_EIGHTHS_BLOCK  = 0x1FB8B;
 
 static const wchar_t lower_blocks[] = {
-	SPACE,
-	LOWER_ONE_EIGHTH_BLOCK,
-	LOWER_ONE_QUARTER_BLOCK,
-	LOWER_THREE_EIGHTHS_BLOCK,
-	LOWER_HALF_BLOCK,
-	LOWER_FIVE_EIGHTHS_BLOCK,
-	LOWER_THREE_QUARTERS_BLOCK,
-	LOWER_SEVEN_EIGHTHS_BLOCK,
-	FULL_BLOCK,
+    SPACE,
+    LOWER_ONE_EIGHTH_BLOCK,
+    LOWER_ONE_QUARTER_BLOCK,
+    LOWER_THREE_EIGHTHS_BLOCK,
+    LOWER_HALF_BLOCK,
+    LOWER_FIVE_EIGHTHS_BLOCK,
+    LOWER_THREE_QUARTERS_BLOCK,
+    LOWER_SEVEN_EIGHTHS_BLOCK,
+    FULL_BLOCK,
 };
 
 static const size_t num_lower_blocks = LEN(lower_blocks);
 
 static const wchar_t left_blocks[] = {
-	SPACE,
-	LEFT_ONE_EIGHTH_BLOCK,
-	LEFT_ONE_QUARTER_BLOCK,
-	LEFT_THREE_EIGHTHS_BLOCK,
-	LEFT_HALF_BLOCK,
-	LEFT_FIVE_EIGHTHS_BLOCK,
-	LEFT_THREE_QUARTERS_BLOCK,
-	LEFT_SEVEN_EIGHTHS_BLOCK,
-	FULL_BLOCK,
+    SPACE,
+    LEFT_ONE_EIGHTH_BLOCK,
+    LEFT_ONE_QUARTER_BLOCK,
+    LEFT_THREE_EIGHTHS_BLOCK,
+    LEFT_HALF_BLOCK,
+    LEFT_FIVE_EIGHTHS_BLOCK,
+    LEFT_THREE_QUARTERS_BLOCK,
+    LEFT_SEVEN_EIGHTHS_BLOCK,
+    FULL_BLOCK,
 };
 
 static const size_t num_left_blocks = LEN(left_blocks);
 
 static const wchar_t ver_lines[] = {
-	LEFT_ONE_EIGHTH_BLOCK,
-	VERTICAL_ONE_EIGHTH_BLOCK_2,
-	VERTICAL_ONE_EIGHTH_BLOCK_3,
-	VERTICAL_ONE_EIGHTH_BLOCK_4,
-	VERTICAL_ONE_EIGHTH_BLOCK_5,
-	VERTICAL_ONE_EIGHTH_BLOCK_6,
-	VERTICAL_ONE_EIGHTH_BLOCK_7,
-	RIGHT_ONE_EIGHTH_BLOCK,
+    LEFT_ONE_EIGHTH_BLOCK,
+    VERTICAL_ONE_EIGHTH_BLOCK_2,
+    VERTICAL_ONE_EIGHTH_BLOCK_3,
+    VERTICAL_ONE_EIGHTH_BLOCK_4,
+    VERTICAL_ONE_EIGHTH_BLOCK_5,
+    VERTICAL_ONE_EIGHTH_BLOCK_6,
+    VERTICAL_ONE_EIGHTH_BLOCK_7,
+    RIGHT_ONE_EIGHTH_BLOCK,
 };
 
 static const size_t num_ver_lines = LEN(ver_lines);
 
 static const wchar_t hor_lines[] = {
-	LOWER_ONE_EIGHTH_BLOCK,
-	HORIZONTAL_ONE_EIGHTH_BLOCK_7,
-	HORIZONTAL_ONE_EIGHTH_BLOCK_6,
-	HORIZONTAL_ONE_EIGHTH_BLOCK_5,
-	HORIZONTAL_ONE_EIGHTH_BLOCK_4,
-	HORIZONTAL_ONE_EIGHTH_BLOCK_3,
-	HORIZONTAL_ONE_EIGHTH_BLOCK_2,
-	UPPER_ONE_EIGHTH_BLOCK,
+    LOWER_ONE_EIGHTH_BLOCK,
+    HORIZONTAL_ONE_EIGHTH_BLOCK_7,
+    HORIZONTAL_ONE_EIGHTH_BLOCK_6,
+    HORIZONTAL_ONE_EIGHTH_BLOCK_5,
+    HORIZONTAL_ONE_EIGHTH_BLOCK_4,
+    HORIZONTAL_ONE_EIGHTH_BLOCK_3,
+    HORIZONTAL_ONE_EIGHTH_BLOCK_2,
+    UPPER_ONE_EIGHTH_BLOCK,
 };
 
 static const size_t num_hor_lines = LEN(hor_lines);
 
 static const wchar_t upper_blocks[] = {
-	SPACE,
-	UPPER_ONE_EIGHTH_BLOCK,
-	UPPER_ONE_QUARTER_BLOCK,
-	UPPER_THREE_EIGHTHS_BLOCK,
-	UPPER_HALF_BLOCK,
-	UPPER_FIVE_EIGHTHS_BLOCK,
-	UPPER_THREE_QUARTERS_BLOCK,
-	UPPER_SEVEN_EIGHTHS_BLOCK,
-	FULL_BLOCK,
+    SPACE,
+    UPPER_ONE_EIGHTH_BLOCK,
+    UPPER_ONE_QUARTER_BLOCK,
+    UPPER_THREE_EIGHTHS_BLOCK,
+    UPPER_HALF_BLOCK,
+    UPPER_FIVE_EIGHTHS_BLOCK,
+    UPPER_THREE_QUARTERS_BLOCK,
+    UPPER_SEVEN_EIGHTHS_BLOCK,
+    FULL_BLOCK,
 };
 
 static const size_t num_upper_blocks = LEN(upper_blocks);
 
 static const wchar_t right_blocks[] = {
-	SPACE,
-	RIGHT_ONE_EIGHTH_BLOCK,
-	RIGHT_ONE_QUARTER_BLOCK,
-	RIGHT_THREE_EIGHTHS_BLOCK,
-	RIGHT_HALF_BLOCK,
-	RIGHT_FIVE_EIGHTHS_BLOCK,
-	RIGHT_THREE_QUARTERS_BLOCK,
-	RIGHT_SEVEN_EIGHTHS_BLOCK,
-	FULL_BLOCK,
+    SPACE,
+    RIGHT_ONE_EIGHTH_BLOCK,
+    RIGHT_ONE_QUARTER_BLOCK,
+    RIGHT_THREE_EIGHTHS_BLOCK,
+    RIGHT_HALF_BLOCK,
+    RIGHT_FIVE_EIGHTHS_BLOCK,
+    RIGHT_THREE_QUARTERS_BLOCK,
+    RIGHT_SEVEN_EIGHTHS_BLOCK,
+    FULL_BLOCK,
 };
 
 static const size_t num_right_blocks = LEN(right_blocks);
@@ -142,10 +142,10 @@ static const size_t num_right_blocks = LEN(right_blocks);
 static void
 clamp(double* x)
 {
-	if (*x < 0)
-		*x = 0;
-	else if (*x > 1)
-		*x = 1;
+    if (*x < 0)
+        *x = 0;
+    else if (*x > 1)
+        *x = 1;
 }
 
 /** Map the real number \a x within the interval <code>[0, 1]</code> to an
@@ -156,10 +156,10 @@ clamp(double* x)
 static size_t
 map_to_uint(double x, size_t b)
 {
-	clamp(&x);
+    clamp(&x);
 
-	// round to nearest int
-	return (size_t)(x * (b - 1U) + 0.5);
+    // round to nearest int
+    return (size_t)(x * (b - 1U) + 0.5);
 }
 
 /** Calculate values of the meter segments.
@@ -176,30 +176,30 @@ static void
 calc_meter_segments(double x, size_t meter_width, size_t blocks_len,
                     size_t* left_width, size_t* blocks_index, size_t* right_width)
 {
-	*left_width = 0;
-	*blocks_index = (size_t)-1;
-	*right_width = 0;
+    *left_width = 0;
+    *blocks_index = (size_t)-1;
+    *right_width = 0;
 
-	if (meter_width == 0 || blocks_len == 0)
-		return;
+    if (meter_width == 0 || blocks_len == 0)
+        return;
 
-	clamp(&x);
+    clamp(&x);
 
-	// truncate
-	*left_width = (size_t)(x * meter_width);
+    // truncate
+    *left_width = (size_t)(x * meter_width);
 
-	if (*left_width == meter_width)
-		return;
+    if (*left_width == meter_width)
+        return;
 
-	const double frac = x * meter_width - (double)((size_t)(x * meter_width));
-	// This produces a preferred distribution at the ends of the meter.
-	// round to nearest int
-	*blocks_index = (size_t)(frac * (blocks_len - 1U) + 0.5);
-	// Use this to get an alternative distribution.
-	// truncate
-	//*blocks_index = (size_t)(frac * blocks_len);
+    const double frac = x * meter_width - (double)((size_t)(x * meter_width));
+    // This produces a preferred distribution at the ends of the meter.
+    // round to nearest int
+    *blocks_index = (size_t)(frac * (blocks_len - 1U) + 0.5);
+    // Use this to get an alternative distribution.
+    // truncate
+    //*blocks_index = (size_t)(frac * blocks_len);
 
-	*right_width = meter_width - *left_width - 1U;
+    *right_width = meter_width - *left_width - 1U;
 }
 
 /** Return a Unicode lower block character (whose height is proportional to \a
@@ -210,7 +210,7 @@ calc_meter_segments(double x, size_t meter_width, size_t blocks_len,
 wchar_t
 lower_blocks_1(double x)
 {
-	return lower_blocks[map_to_uint(x, num_lower_blocks)];
+    return lower_blocks[map_to_uint(x, num_lower_blocks)];
 }
 
 /** Return a Unicode horizontal 1/8 block character (whose height is
@@ -221,7 +221,7 @@ lower_blocks_1(double x)
 wchar_t
 hor_lines_1(double x)
 {
-	return hor_lines[map_to_uint(x, num_hor_lines)];
+    return hor_lines[map_to_uint(x, num_hor_lines)];
 }
 
 /** Return a Unicode upper block character (whose height is proportional to \a
@@ -232,7 +232,7 @@ hor_lines_1(double x)
 wchar_t
 upper_blocks_1(double x)
 {
-	return upper_blocks[map_to_uint(x, num_upper_blocks)];
+    return upper_blocks[map_to_uint(x, num_upper_blocks)];
 }
 
 /** Fill a meter with Unicode left block characters.
@@ -249,26 +249,26 @@ upper_blocks_1(double x)
 void
 left_blocks_meter(double x, wchar_t* meter, size_t meter_width)
 {
-	size_t left_width, blocks_index, right_width, i;
+    size_t left_width, blocks_index, right_width, i;
 
-	if (meter_width == 0)
-		return;
+    if (meter_width == 0)
+        return;
 
-	calc_meter_segments(x, meter_width, num_left_blocks,
-	                    &left_width, &blocks_index, &right_width);
+    calc_meter_segments(x, meter_width, num_left_blocks,
+                        &left_width, &blocks_index, &right_width);
 
-	for (i = 0; i < left_width; ++i)
-	{
-		*meter++ = FULL_BLOCK;
-	}
+    for (i = 0; i < left_width; ++i)
+    {
+        *meter++ = FULL_BLOCK;
+    }
 
-	if (blocks_index != (size_t)-1)
-		*meter++ = left_blocks[blocks_index];
+    if (blocks_index != (size_t)-1)
+        *meter++ = left_blocks[blocks_index];
 
-	for (i = 0; i < right_width; ++i)
-	{
-		*meter++ = SPACE;
-	}
+    for (i = 0; i < right_width; ++i)
+    {
+        *meter++ = SPACE;
+    }
 }
 
 /** Fill a meter with a Unicode vertical 1/8 block character.
@@ -286,40 +286,40 @@ left_blocks_meter(double x, wchar_t* meter, size_t meter_width)
 void
 ver_lines_meter(double x, wchar_t* meter, size_t meter_width)
 {
-	size_t left_width, blocks_index, right_width, i;
+    size_t left_width, blocks_index, right_width, i;
 
-	if (meter_width == 0)
-		return;
+    if (meter_width == 0)
+        return;
 
-	calc_meter_segments(x, meter_width, num_ver_lines,
-	                    &left_width, &blocks_index, &right_width);
+    calc_meter_segments(x, meter_width, num_ver_lines,
+                        &left_width, &blocks_index, &right_width);
 
-	if (left_width == meter_width)
-	{
-		// Special case when the vertical line will be at the right end
+    if (left_width == meter_width)
+    {
+        // Special case when the vertical line will be at the right end
 
-		for (i = 1; i < left_width; ++i)
-		{
-			*meter++ = SPACE;
-		}
+        for (i = 1; i < left_width; ++i)
+        {
+            *meter++ = SPACE;
+        }
 
-		*meter++ = RIGHT_ONE_EIGHTH_BLOCK;
-	}
-	else
-	{
-		for (i = 0; i < left_width; ++i)
-		{
-			*meter++ = SPACE;
-		}
+        *meter++ = RIGHT_ONE_EIGHTH_BLOCK;
+    }
+    else
+    {
+        for (i = 0; i < left_width; ++i)
+        {
+            *meter++ = SPACE;
+        }
 
-		if (blocks_index != (size_t)-1)
-			*meter++ = ver_lines[blocks_index];
+        if (blocks_index != (size_t)-1)
+            *meter++ = ver_lines[blocks_index];
 
-		for (i = 0; i < right_width; ++i)
-		{
-			*meter++ = SPACE;
-		}
-	}
+        for (i = 0; i < right_width; ++i)
+        {
+            *meter++ = SPACE;
+        }
+    }
 }
 
 /** Fill a meter with Unicode right block characters.
@@ -336,28 +336,28 @@ ver_lines_meter(double x, wchar_t* meter, size_t meter_width)
 void
 right_blocks_meter(double x, wchar_t* meter, size_t meter_width)
 {
-	size_t left_width, blocks_index, right_width, i;
+    size_t left_width, blocks_index, right_width, i;
 
-	if (meter_width == 0)
-		return;
+    if (meter_width == 0)
+        return;
 
-	calc_meter_segments(x, meter_width, num_right_blocks,
-	                    &left_width, &blocks_index, &right_width);
+    calc_meter_segments(x, meter_width, num_right_blocks,
+                        &left_width, &blocks_index, &right_width);
 
-	// left_width and right_width are swapped
+    // left_width and right_width are swapped
 
-	for (i = 0; i < right_width; ++i)
-	{
-		*meter++ = SPACE;
-	}
+    for (i = 0; i < right_width; ++i)
+    {
+        *meter++ = SPACE;
+    }
 
-	if (blocks_index != (size_t)-1)
-		*meter++ = right_blocks[blocks_index];
+    if (blocks_index != (size_t)-1)
+        *meter++ = right_blocks[blocks_index];
 
-	for (i = 0; i < left_width; ++i)
-	{
-		*meter++ = FULL_BLOCK;
-	}
+    for (i = 0; i < left_width; ++i)
+    {
+        *meter++ = FULL_BLOCK;
+    }
 }
 
 /** Fill a meter with ASCII characters.
@@ -375,25 +375,25 @@ void
 left_char_meter(double x, char* meter, size_t meter_width,
                 char fill, char unfill)
 {
-	size_t i;
+    size_t i;
 
-	if (meter_width == 0)
-		return;
+    if (meter_width == 0)
+        return;
 
-	clamp(&x);
+    clamp(&x);
 
-	// round to nearest int
-	const size_t num_filled = (size_t)(x * meter_width + 0.5);
-	[[maybe_unused]] const size_t num_unfilled = meter_width - num_filled;
+    // round to nearest int
+    const size_t num_filled = (size_t)(x * meter_width + 0.5);
+    [[maybe_unused]] const size_t num_unfilled = meter_width - num_filled;
 
-	for (i = 0; i < num_filled; ++i)
-	{
-		meter[i] = fill;
-	}
-	for (; i < meter_width; ++i)
-	{
-		meter[i] = unfill;
-	}
+    for (i = 0; i < num_filled; ++i)
+    {
+        meter[i] = fill;
+    }
+    for (; i < meter_width; ++i)
+    {
+        meter[i] = unfill;
+    }
 }
 
 /** Fill a meter with ASCII characters.
@@ -411,23 +411,23 @@ void
 right_char_meter(double x, char* meter, size_t meter_width,
                  char fill, char unfill)
 {
-	size_t i;
+    size_t i;
 
-	if (meter_width == 0)
-		return;
+    if (meter_width == 0)
+        return;
 
-	clamp(&x);
+    clamp(&x);
 
-	// round to nearest int
-	const size_t num_filled = (size_t)(x * meter_width + 0.5);
-	const size_t num_unfilled = meter_width - num_filled;
+    // round to nearest int
+    const size_t num_filled = (size_t)(x * meter_width + 0.5);
+    const size_t num_unfilled = meter_width - num_filled;
 
-	for (i = 0; i < num_unfilled; ++i)
-	{
-		meter[i] = unfill;
-	}
-	for (; i < meter_width; ++i)
-	{
-		meter[i] = fill;
-	}
+    for (i = 0; i < num_unfilled; ++i)
+    {
+        meter[i] = unfill;
+    }
+    for (; i < meter_width; ++i)
+    {
+        meter[i] = fill;
+    }
 }
