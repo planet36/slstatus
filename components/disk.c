@@ -47,6 +47,10 @@ disk_meter(const char *path)
 		return NULL;
 	}
 
+	if (fs.f_blocks == 0) {
+		return NULL;
+	}
+
 	used = 1 - (double)fs.f_bavail / fs.f_blocks;
 
 	left_blocks_meter(used, meter, METER_WIDTH);
@@ -60,6 +64,10 @@ disk_perc(const char *path)
 	double used;
 
 	if (update_fs(path) < 0) {
+		return NULL;
+	}
+
+	if (fs.f_blocks == 0) {
 		return NULL;
 	}
 
