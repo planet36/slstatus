@@ -28,7 +28,7 @@
 
 	static int nlsock = -1;
 	static uint32_t seq = 1;
-	static char resp[4096];
+	static char resp[4096 + 1];
 
 	static char *
 	findattr(int attr, char *p, char *e, size_t *len)
@@ -173,7 +173,7 @@
 			warn("send 'AF_NETLINK'");
 			return NULL;
 		}
-		r = recv(nlsock, resp, sizeof(resp), 0);
+		r = recv(nlsock, resp, sizeof(resp) - 1, 0);
 		if (r < 0) {
 			warn("recv 'AF_NETLINK'");
 			return NULL;
