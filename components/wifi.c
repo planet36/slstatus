@@ -121,7 +121,9 @@
 			return -1;
 		}
 		if (strcmp(ifr.ifr_name, interface) != 0) {
-			strcpy(ifr.ifr_name, interface);
+			if (esnprintf(ifr.ifr_name, sizeof(ifr.ifr_name), "%s",
+			              interface) < 0)
+				return -1;
 		}
 		if (ioctl(ifsock, SIOCGIFINDEX, &ifr) != 0) {
 			warn("ioctl 'SIOCGIFINDEX'");
