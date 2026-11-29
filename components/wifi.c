@@ -195,6 +195,10 @@
 		size_t len;
 		char req[NLMSG_HDRLEN+GENL_HDRLEN+NLA_HDRLEN+NLA_ALIGN(4)] = {0}, *p = req, *e;
 		int idx = ifindex(interface);
+		if (!fam) {
+			warnx("nl80211 family not found");
+			return NULL;
+		}
 		if (idx < 0) {
 			warnx("interface %s not found", interface);
 			return NULL;
