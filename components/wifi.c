@@ -240,7 +240,7 @@
 					p += NLMSG_HDRLEN+GENL_HDRLEN;
 					p = findattr(NL80211_ATTR_STA_INFO, p, e, &len);
 					if (p)
-						p = findattr(NL80211_STA_INFO_SIGNAL_AVG, p, e, &len);
+						p = findattr(NL80211_STA_INFO_SIGNAL_AVG, p, p + len, &len);
 					if (p && len == 1)
 						snprintf(strength, sizeof(strength), "%d", RSSI_TO_PERC(*p));
 				}
