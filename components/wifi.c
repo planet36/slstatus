@@ -254,7 +254,7 @@
 		rssi_dbm = info.sta.info[0].isi_noise +
 		           info.sta.info[0].isi_rssi / 2;
 
-		pct = RSSI_TO_PERC(rssi_dbm)
+		pct = RSSI_TO_PERC(rssi_dbm);
 
 #ifdef MAX_PCT_99
 		if (pct > 99)
