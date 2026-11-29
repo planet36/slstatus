@@ -231,7 +231,7 @@
 		}
 
 		(void)close(afd);
-		warn("vol_perc: no 'vol' mixer device");
+		warnx("vol_perc: no 'vol' mixer device");
 
 		return NULL;
 	}
