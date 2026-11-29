@@ -121,6 +121,7 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 	{
 		kvm_t *kd;
 		struct kvm_swap swap_info[1];
+		long total, used;
 
 		kd = kvm_openfiles(NULL, "/dev/null", NULL, 0, NULL);
 		if (kd == NULL) {
@@ -137,8 +138,11 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 		if (kvm_close(kd) < 0)
 			return -1;
 
-		total_bytes = swap_info[0].ksw_total * getpagesize();
-		used_bytes = swap_info[0].ksw_used * getpagesize();
+		total = swap_info[0].ksw_total;
+		used = swap_info[0].ksw_used;
+
+		total_bytes = total * getpagesize();
+		used_bytes = used * getpagesize();
 		free_bytes = total_bytes - used_bytes;
 
 		return 0;
