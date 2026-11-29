@@ -190,13 +190,13 @@
 	const char *
 	wifi_perc(const char *interface)
 	{
-		static char strength[4];
 		struct nlmsghdr hdr;
 		uint16_t fam = nl80211fam();
 		ssize_t r;
 		size_t len;
 		char req[NLMSG_HDRLEN+GENL_HDRLEN+NLA_HDRLEN+NLA_ALIGN(4)] = {0}, *p = req, *e;
 		int idx = ifindex(interface);
+		int pct = -1;
 		if (!fam) {
 			warnx("nl80211 family not found");
 			return NULL;
@@ -230,7 +230,6 @@
 			warn("send 'AF_NETLINK'");
 			return NULL;
 		}
-		*strength = 0;
 		while (1) {
 			r = recv(nlsock, resp, sizeof(resp), 0);
 			if (r < 0) {
@@ -242,7 +241,7 @@
 			for (p = resp; p != resp+r && (size_t)(resp+r-p) >= sizeof(hdr); p = e) {
 				memcpy(&hdr, p, sizeof(hdr));
 				e = resp+r-p<hdr.nlmsg_len?resp+r:p+hdr.nlmsg_len;
-				if (!*strength && hdr.nlmsg_len > NLMSG_HDRLEN+GENL_HDRLEN) {
+				if (pct < 0 && hdr.nlmsg_len > NLMSG_HDRLEN+GENL_HDRLEN) {
 					p += NLMSG_HDRLEN+GENL_HDRLEN;
 					p = findattr(NL80211_ATTR_STA_INFO, p, e, &len);
 					if (p)
@@ -250,11 +249,20 @@
 					if (p && len == 1) {
 						int8_t rssi;
 						memcpy(&rssi, p, sizeof(rssi));
-						snprintf(strength, sizeof(strength), "%d", RSSI_TO_PERC(rssi));
+						pct = RSSI_TO_PERC(rssi);
 					}
 				}
-				if (hdr.nlmsg_type == NLMSG_DONE)
-					return *strength?strength:NULL;
+				if (hdr.nlmsg_type == NLMSG_DONE) {
+					if (pct < 0)
+						return NULL;
+
+#ifdef MAX_PCT_99
+					if (pct > 99)
+						pct = 99;
+#endif
+
+					return bprintf("%d", pct);
+				}
 			}
 		}
 	}
