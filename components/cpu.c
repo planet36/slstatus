@@ -4,6 +4,7 @@
 #include "../util.h"
 
 #include <assert.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -253,5 +254,10 @@ cpu_perc([[maybe_unused]] const char *unused)
 
 	used = 1 - (double)(idle - oldidle) / (sum - oldsum);
 
-	return bprintf("%.0f", 100 * used);
+	if (isnan(used))
+		return NULL;
+
+	int used_perc = clamp((int)lround(used * 100), 0, 99);
+
+	return bprintf("%d", used_perc);
 }

@@ -5,6 +5,7 @@
 
 #include <assert.h>
 #include <err.h>
+#include <math.h>
 #include <stdio.h>
 #include <sys/statvfs.h>
 
@@ -70,7 +71,12 @@ disk_perc(const char *path)
 
 	used = 1 - (double)fs.f_bavail / fs.f_blocks;
 
-	return bprintf("%.0f", 100 * used);
+	if (isnan(used))
+		return NULL;
+
+	int used_perc = clamp((int)lround(used * 100), 0, 99);
+
+	return bprintf("%d", used_perc);
 }
 
 const char *
