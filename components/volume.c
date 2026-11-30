@@ -9,9 +9,6 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 
-/* percentages will be clamped to 99 */
-//#define MAX_PCT_99
-
 #if defined(__OpenBSD__) | defined(__FreeBSD__)
 	#include <poll.h>
 	#include <sndio.h>
@@ -186,11 +183,6 @@
 			}
 		}
 
-#ifdef MAX_PCT_99
-		if (value > 99)
-			value = 99;
-#endif
-
 		return bprintf("%d", value);
 	}
 #else
@@ -222,10 +214,6 @@
 				}
 				(void)close(afd);
 				v &= 0xff;
-#ifdef MAX_PCT_99
-				if (v > 99)
-					v = 99;
-#endif
 				return bprintf("%d", v);
 			}
 		}

@@ -7,9 +7,6 @@
 #include <stdio.h>
 #include <string.h>
 
-/* percentages will be clamped to 99 */
-//#define MAX_PCT_99
-
 #define METER_WIDTH 10
 static_assert(METER_WIDTH > 0, "METER_WIDTH must be > 0");
 
@@ -70,11 +67,6 @@ static_assert(METER_WIDTH > 0, "METER_WIDTH must be > 0");
 			return NULL;
 		if (pscanf(path, "%d", &cap_perc) != 1)
 			return NULL;
-
-#ifdef MAX_PCT_99
-		if (cap_perc > 99)
-			cap_perc = 99;
-#endif
 
 		return bprintf("%d", cap_perc);
 	}
@@ -195,11 +187,6 @@ static_assert(METER_WIDTH > 0, "METER_WIDTH must be > 0");
 
 		cap_perc = apm_info.battery_life;
 
-#ifdef MAX_PCT_99
-		if (cap_perc > 99)
-			cap_perc = 99;
-#endif
-
 		return bprintf("%d", cap_perc);
 	}
 
@@ -275,11 +262,6 @@ static_assert(METER_WIDTH > 0, "METER_WIDTH must be > 0");
 		len = sizeof(cap_perc);
 		if (sysctlbyname(BATTERY_LIFE, &cap_perc, &len, NULL, 0) < 0 || !len)
 			return NULL;
-
-#ifdef MAX_PCT_99
-		if (cap_perc > 99)
-			cap_perc = 99;
-#endif
 
 		return bprintf("%d", cap_perc);
 	}

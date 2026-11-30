@@ -11,9 +11,6 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-/* percentages will be clamped to 99 */
-//#define MAX_PCT_99
-
 #define RSSI_TO_PERC(rssi) \
 			((rssi) >= -50) ? 100 : \
 			(((rssi) <= -100) ? 0 : \
@@ -256,11 +253,6 @@
 					if (pct < 0)
 						return NULL;
 
-#ifdef MAX_PCT_99
-					if (pct > 99)
-						pct = 99;
-#endif
-
 					return bprintf("%d", pct);
 				}
 			}
@@ -326,11 +318,6 @@
 			pct = IEEE80211_NODEREQ_RSSI(&nr);
 		else
 			pct = RSSI_TO_PERC(nr.nr_rssi);
-
-#ifdef MAX_PCT_99
-		if (pct > 99)
-			pct = 99;
-#endif
 
 		return bprintf("%d", pct);
 	}
@@ -408,11 +395,6 @@
 		           info.sta.info[0].isi_rssi / 2;
 
 		pct = RSSI_TO_PERC(rssi_dbm);
-
-#ifdef MAX_PCT_99
-		if (pct > 99)
-			pct = 99;
-#endif
 
 		(void)close(sockfd);
 		return bprintf("%d", pct);
