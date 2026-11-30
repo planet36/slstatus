@@ -209,9 +209,6 @@ swap_perc([[maybe_unused]] const char *unused)
 
 	used = (double)used_bytes / total_bytes;
 
-	if (isnan(used))
-		return NULL;
-
 	int used_perc = clamp((int)lround(used * 100), 0, 99);
 
 	return bprintf("%d", used_perc);
