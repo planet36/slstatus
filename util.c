@@ -158,3 +158,13 @@ msec_to_timeval(unsigned int msec)
 
 	return tv;
 }
+
+int
+clamp(int v, int lo, int hi)
+{
+	if (v < lo)
+		v = lo;
+	else if (v > hi)
+		v = hi;
+	return v;
+}

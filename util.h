@@ -17,3 +17,5 @@ const char *fmt_human_3(uintmax_t num, int base);
 
 double timespec_to_sec(const struct timespec *ts);
 struct timeval msec_to_timeval(unsigned int msec);
+
+int clamp(int v, int lo, int hi);
