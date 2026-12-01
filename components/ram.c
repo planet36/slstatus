@@ -13,7 +13,7 @@ static_assert(HIST_WIDTH > 0, "HIST_WIDTH must be > 0");
 #define METER_WIDTH 10
 static_assert(METER_WIDTH > 0, "METER_WIDTH must be > 0");
 
-static uintmax_t free_bytes, total_bytes, used_bytes;
+static intmax_t free_bytes, total_bytes, used_bytes;
 
 #if defined(__linux__)
 	#include <stdint.h>
@@ -29,15 +29,15 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 	static int
 	update_mem_info(void)
 	{
-		uintmax_t memtotal, memfree, memavailable, buffers, cached,
+		intmax_t memtotal, memfree, memavailable, buffers, cached,
 		          sreclaimable;
 
 		if (pscanf("/proc/meminfo",
-		              "MemTotal: %ju kB\n"
-		              "MemFree: %ju kB\n"
-		              "MemAvailable: %ju kB\n"
-		              "Buffers: %ju kB\n"
-		              "Cached: %ju kB\n"
+		              "MemTotal: %jd kB\n"
+		              "MemFree: %jd kB\n"
+		              "MemAvailable: %jd kB\n"
+		              "Buffers: %jd kB\n"
+		              "Cached: %jd kB\n"
 		              "SwapCached: %*s kB\n" // discard
 		              "Active: %*s kB\n" // discard
 		              "Inactive: %*s kB\n" // discard
@@ -58,7 +58,7 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 		              "Shmem: %*s kB\n" // discard
 		              "KReclaimable: %*s kB\n" // discard
 		              "Slab: %*s kB\n" // discard
-		              "SReclaimable: %ju kB\n",
+		              "SReclaimable: %jd kB\n",
 		              &memtotal, &memfree, &memavailable, &buffers, &cached,
 		              &sreclaimable) != 6)
 			return -1;
@@ -88,8 +88,8 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 			return -1;
 
 		/* same as "tot" in top(1) and "All" in systat(1) */
-		free_bytes = (uintmax_t)uvmexp.free << uvmexp.pageshift;
-		total_bytes = (uintmax_t)uvmexp.npages << uvmexp.pageshift;
+		free_bytes = (intmax_t)uvmexp.free * uvmexp.pagesize;
+		total_bytes = (intmax_t)uvmexp.npages * uvmexp.pagesize;
 		used_bytes = total_bytes - free_bytes;
 
 		return 0;
@@ -104,7 +104,7 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 	update_mem_info(void)
 	{
 		unsigned int free_pages, total_pages;
-		uintmax_t page_size;
+		intmax_t page_size;
 		size_t len;
 
 		len = sizeof(free_pages);
@@ -117,11 +117,11 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 		                 &total_pages, &len, NULL, 0) < 0 || !len)
 			return -1;
 
-		page_size = (uintmax_t)getpagesize();
+		page_size = getpagesize();
 
 		/* same as "%Phy" in systat(1) -vmstat */
-		free_bytes = (uintmax_t)free_pages * page_size;
-		total_bytes = (uintmax_t)total_pages * page_size;
+		free_bytes = free_pages * page_size;
+		total_bytes = total_pages * page_size;
 		used_bytes = total_bytes - free_bytes;
 
 		return 0;
