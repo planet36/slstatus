@@ -12,26 +12,26 @@ extern double delta_time; // seconds
 	#define NET_TX_BYTES "/sys/class/net/%s/statistics/tx_bytes"
 
 	static int
-	calc_rxbytes(const char *interface, uintmax_t *rxbytes)
+	calc_rxbytes(const char *interface, intmax_t *rxbytes)
 	{
 		char path[PATH_MAX];
 
 		if (esnprintf(path, sizeof(path), NET_RX_BYTES, interface) < 0)
 			return -1;
-		if (pscanf(path, "%ju", rxbytes) != 1)
+		if (pscanf(path, "%jd", rxbytes) != 1)
 			return -1;
 
 		return 0;
 	}
 
 	static int
-	calc_txbytes(const char *interface, uintmax_t *txbytes)
+	calc_txbytes(const char *interface, intmax_t *txbytes)
 	{
 		char path[PATH_MAX];
 
 		if (esnprintf(path, sizeof(path), NET_TX_BYTES, interface) < 0)
 			return -1;
-		if (pscanf(path, "%ju", txbytes) != 1)
+		if (pscanf(path, "%jd", txbytes) != 1)
 			return -1;
 
 		return 0;
@@ -45,7 +45,7 @@ extern double delta_time; // seconds
 	#include <sys/socket.h>
 
 	static int
-	calc_rxbytes(const char *interface, uintmax_t *rxbytes)
+	calc_rxbytes(const char *interface, intmax_t *rxbytes)
 	{
 		struct ifaddrs *ifal, *ifa;
 		struct if_data *ifd;
@@ -71,7 +71,7 @@ extern double delta_time; // seconds
 	}
 
 	static int
-	calc_txbytes(const char *interface, uintmax_t *txbytes)
+	calc_txbytes(const char *interface, intmax_t *txbytes)
 	{
 		struct ifaddrs *ifal, *ifa;
 		struct if_data *ifd;
@@ -100,23 +100,35 @@ extern double delta_time; // seconds
 const char *
 netspeed_rx(const char *interface)
 {
-	static uintmax_t rxbytes;
-	const uintmax_t oldrxbytes = rxbytes;
+	static intmax_t rxbytes;
+	const intmax_t oldrxbytes = rxbytes;
 
 	if (calc_rxbytes(interface, &rxbytes) < 0 || oldrxbytes == 0)
 		return NULL;
 
-	return fmt_human_3((rxbytes - oldrxbytes) / delta_time, 1024);
+	intmax_t delta_rxbytes = rxbytes - oldrxbytes;
+
+	/* the counter was reset */
+	if (delta_rxbytes < 0)
+		return NULL;
+
+	return fmt_human_3(delta_rxbytes / delta_time, 1024);
 }
 
 const char *
 netspeed_tx(const char *interface)
 {
-	static uintmax_t txbytes;
-	const uintmax_t oldtxbytes = txbytes;
+	static intmax_t txbytes;
+	const intmax_t oldtxbytes = txbytes;
 
 	if (calc_txbytes(interface, &txbytes) < 0 || oldtxbytes == 0)
 		return NULL;
 
-	return fmt_human_3((txbytes - oldtxbytes) / delta_time, 1024);
+	intmax_t delta_txbytes = txbytes - oldtxbytes;
+
+	/* the counter was reset */
+	if (delta_txbytes < 0)
+		return NULL;
+
+	return fmt_human_3(delta_txbytes / delta_time, 1024);
 }
