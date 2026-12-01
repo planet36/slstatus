@@ -22,26 +22,26 @@ static const char unfill = ' ';
 	#define CPU_FREQ "/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq"
 
 	static int
-	calc_freq(uintmax_t *freq)
+	calc_freq(intmax_t *freq)
 	{
-		uintmax_t tmp_freq;
+		intmax_t tmp_freq;
 
 		/* in kHz */
-		if (pscanf(CPU_FREQ, "%ju", &tmp_freq) != 1)
+		if (pscanf(CPU_FREQ, "%jd", &tmp_freq) != 1)
 			return -1;
 
-		*freq = tmp_freq * 1000ULL; // KHz to Hz
+		*freq = tmp_freq * 1000; // KHz to Hz
 
 		return 0;
 	}
 
 	static int
-	calc_idle(uintmax_t *idle, uintmax_t *sum)
+	calc_idle(intmax_t *idle, intmax_t *sum)
 	{
-		uintmax_t a[6];
+		intmax_t a[6];
 
 		/* cpu user nice system idle iowait irq softirq */
-		if (pscanf("/proc/stat", "%*s %ju %ju %ju %ju %*s %ju %ju",
+		if (pscanf("/proc/stat", "%*s %jd %jd %jd %jd %*s %jd %jd",
 		           &a[0], &a[1], &a[2], &a[3], &a[4], &a[5]) != 6)
 			return -1;
 
@@ -57,7 +57,7 @@ static const char unfill = ' ';
 	#include <sys/sysctl.h>
 
 	static int
-	calc_freq(uintmax_t *freq)
+	calc_freq(intmax_t *freq)
 	{
 		int tmp_freq, mib[2];
 		size_t size;
@@ -73,16 +73,16 @@ static const char unfill = ' ';
 			return -1;
 		}
 
-		*freq = tmp_freq * 1000000ULL; // MHz to Hz
+		*freq = (intmax_t)tmp_freq * 1000000; // MHz to Hz
 
 		return 0;
 	}
 
 	static int
-	calc_idle(uintmax_t *idle, uintmax_t *sum)
+	calc_idle(intmax_t *idle, intmax_t *sum)
 	{
 		int mib[2];
-		uintmax_t a[CPUSTATES];
+		long a[CPUSTATES];
 		size_t size;
 
 		mib[0] = CTL_KERN;
@@ -96,7 +96,7 @@ static const char unfill = ' ';
 		}
 
 		*idle = a[CP_IDLE];
-		*sum = a[CP_USER] + a[CP_NICE] + a[CP_SYS] + a[CP_INTR] + a[CP_IDLE];
+		*sum = (intmax_t)a[CP_USER] + a[CP_NICE] + a[CP_SYS] + a[CP_INTR] + a[CP_IDLE];
 
 		return 0;
 	}
@@ -107,7 +107,7 @@ static const char unfill = ' ';
 	#include <sys/sysctl.h>
 
 	static int
-	calc_freq(uintmax_t *freq)
+	calc_freq(intmax_t *freq)
 	{
 		int tmp_freq;
 		size_t size;
@@ -120,13 +120,13 @@ static const char unfill = ' ';
 			return -1;
 		}
 
-		*freq = tmp_freq * 1000000ULL; // MHz to Hz
+		*freq = (intmax_t)tmp_freq * 1000000; // MHz to Hz
 
 		return 0;
 	}
 
 	static int
-	calc_idle(uintmax_t *idle, uintmax_t *sum)
+	calc_idle(intmax_t *idle, intmax_t *sum)
 	{
 		long a[CPUSTATES];
 		size_t size;
@@ -139,7 +139,7 @@ static const char unfill = ' ';
 		}
 
 		*idle = a[CP_IDLE];
-		*sum = a[CP_USER] + a[CP_NICE] + a[CP_SYS] + a[CP_INTR] + a[CP_IDLE];
+		*sum = (intmax_t)a[CP_USER] + a[CP_NICE] + a[CP_SYS] + a[CP_INTR] + a[CP_IDLE];
 
 		return 0;
 	}
@@ -148,17 +148,17 @@ static const char unfill = ' ';
 const char *
 cpu_cmeter([[maybe_unused]] const char *unused)
 {
-	static uintmax_t idle;
-	uintmax_t oldidle = idle;
-	static uintmax_t sum;
-	uintmax_t oldsum = sum;
+	static intmax_t idle;
+	intmax_t oldidle = idle;
+	static intmax_t sum;
+	intmax_t oldsum = sum;
 	double used;
 	char meter[METER_WIDTH + 1] = {'\0'};
 
 	if (calc_idle(&idle, &sum) < 0 || oldidle == 0)
 		return NULL;
 
-	if (sum - oldsum == 0)
+	if (sum - oldsum <= 0)
 		return NULL;
 
 	used = 1 - (double)(idle - oldidle) / (sum - oldsum);
@@ -171,7 +171,7 @@ cpu_cmeter([[maybe_unused]] const char *unused)
 const char *
 cpu_freq([[maybe_unused]] const char *unused)
 {
-	uintmax_t freq; // Hz
+	intmax_t freq; // Hz
 
 	if (calc_freq(&freq) < 0) {
 		return NULL;
@@ -183,10 +183,10 @@ cpu_freq([[maybe_unused]] const char *unused)
 const char *
 cpu_hist([[maybe_unused]] const char *unused)
 {
-	static uintmax_t idle;
-	uintmax_t oldidle = idle;
-	static uintmax_t sum;
-	uintmax_t oldsum = sum;
+	static intmax_t idle;
+	intmax_t oldidle = idle;
+	static intmax_t sum;
+	intmax_t oldsum = sum;
 	double used;
 	static int initialized;
 	size_t i;
@@ -201,7 +201,7 @@ cpu_hist([[maybe_unused]] const char *unused)
 	if (calc_idle(&idle, &sum) < 0 || oldidle == 0)
 		return NULL;
 
-	if (sum - oldsum == 0)
+	if (sum - oldsum <= 0)
 		return NULL;
 
 	used = 1 - (double)(idle - oldidle) / (sum - oldsum);
@@ -217,17 +217,17 @@ cpu_hist([[maybe_unused]] const char *unused)
 const char *
 cpu_meter([[maybe_unused]] const char *unused)
 {
-	static uintmax_t idle;
-	uintmax_t oldidle = idle;
-	static uintmax_t sum;
-	uintmax_t oldsum = sum;
+	static intmax_t idle;
+	intmax_t oldidle = idle;
+	static intmax_t sum;
+	intmax_t oldsum = sum;
 	double used;
 	wchar_t meter[METER_WIDTH + 1] = {'\0'};
 
 	if (calc_idle(&idle, &sum) < 0 || oldidle == 0)
 		return NULL;
 
-	if (sum - oldsum == 0)
+	if (sum - oldsum <= 0)
 		return NULL;
 
 	used = 1 - (double)(idle - oldidle) / (sum - oldsum);
@@ -240,16 +240,16 @@ cpu_meter([[maybe_unused]] const char *unused)
 const char *
 cpu_perc([[maybe_unused]] const char *unused)
 {
-	static uintmax_t idle;
-	uintmax_t oldidle = idle;
-	static uintmax_t sum;
-	uintmax_t oldsum = sum;
+	static intmax_t idle;
+	intmax_t oldidle = idle;
+	static intmax_t sum;
+	intmax_t oldsum = sum;
 	double used;
 
 	if (calc_idle(&idle, &sum) < 0 || oldidle == 0)
 		return NULL;
 
-	if (sum - oldsum == 0)
+	if (sum - oldsum <= 0)
 		return NULL;
 
 	used = 1 - (double)(idle - oldidle) / (sum - oldsum);
