@@ -60,7 +60,7 @@ bprintf(const char *fmt, ...)
 }
 
 const char *
-fmt_human(uintmax_t num, int base)
+fmt_human(intmax_t num, int base)
 {
 	long double scaled;
 	size_t i, prefixlen;
@@ -81,14 +81,14 @@ fmt_human(uintmax_t num, int base)
 	}
 
 	scaled = num;
-	for (i = 0; i < prefixlen && scaled >= base; i++)
+	for (i = 0; i < prefixlen && fabsl(scaled) >= base; i++)
 		scaled /= base;
 
 	return bprintf("%.1Lf %s", scaled, prefix[i]);
 }
 
 const char *
-fmt_human_3(uintmax_t num, int base)
+fmt_human_3(intmax_t num, int base)
 {
 	long double scaled;
 	size_t i, prefixlen;
@@ -110,11 +110,11 @@ fmt_human_3(uintmax_t num, int base)
 	}
 
 	scaled = num;
-	for (i = 0; i < prefixlen && scaled >= 999.5L; i++) {
+	for (i = 0; i < prefixlen && fabsl(scaled) >= 999.5L; i++) {
 		scaled /= base;
 	}
 
-	if (scaled < 1) {
+	if (fabsl(scaled) < 1) {
 		--precision;
 	}
 
