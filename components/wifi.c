@@ -99,9 +99,10 @@
 		}
 		if ((size_t)r <= sizeof(ctrl))
 			return 0;
-		p = findattr(CTRL_ATTR_FAMILY_ID, resp+sizeof(ctrl), resp+r, &len);
+		p = findattr(CTRL_ATTR_FAMILY_ID, resp + sizeof(ctrl), resp + r, &len);
 		if (p && len == 2)
 			memcpy(&id, p, 2);
+
 		return id;
 	}
 
@@ -176,11 +177,12 @@
 			return NULL;
 		}
 
-		if ((size_t)r <= NLMSG_HDRLEN+GENL_HDRLEN)
+		if ((size_t)r <= NLMSG_HDRLEN + GENL_HDRLEN)
 			return NULL;
-		p = findattr(NL80211_ATTR_SSID, resp+NLMSG_HDRLEN+GENL_HDRLEN, resp+r, &len);
+		p = findattr(NL80211_ATTR_SSID, resp + NLMSG_HDRLEN + GENL_HDRLEN, resp + r, &len);
 		if (p)
 			p[len] = 0;
+
 		return p;
 	}
 
@@ -191,8 +193,9 @@
 		uint16_t fam = nl80211fam();
 		ssize_t r;
 		size_t len;
-		char req[NLMSG_HDRLEN+GENL_HDRLEN+NLA_HDRLEN+NLA_ALIGN(4)] = {0}, *p = req, *e;
+		char req[NLMSG_HDRLEN + GENL_HDRLEN + NLA_HDRLEN + NLA_ALIGN(4)] = {0}, *p = req, *e;
 		int idx = ifindex(interface);
+
 		int pct = -1;
 		if (!fam) {
 			warnx("nl80211 family not found");
@@ -217,7 +220,7 @@
 		}, sizeof(struct genlmsghdr));
 		p += GENL_HDRLEN;
 		memcpy(p, &(struct nlattr){
-			.nla_len = NLA_HDRLEN+4,
+			.nla_len = NLA_HDRLEN + 4,
 			.nla_type = NL80211_ATTR_IFINDEX,
 		}, sizeof(struct nlattr));
 		p += NLA_HDRLEN;
@@ -235,9 +238,10 @@
 			}
 			if ((size_t)r < sizeof(hdr))
 				return NULL;
-			for (p = resp; p != resp+r && (size_t)(resp+r-p) >= sizeof(hdr); p = e) {
+			for (p = resp; p != resp + r && (size_t)(resp + r-p) >= sizeof(hdr); p = e) {
 				memcpy(&hdr, p, sizeof(hdr));
-				e = resp+r-p<hdr.nlmsg_len?resp+r:p+hdr.nlmsg_len;
+				e = resp + r - p < hdr.nlmsg_len ? resp + r : p + hdr.nlmsg_len;
+
 				if (pct < 0 && hdr.nlmsg_len > NLMSG_HDRLEN+GENL_HDRLEN) {
 					p += NLMSG_HDRLEN+GENL_HDRLEN;
 					p = findattr(NL80211_ATTR_STA_INFO, p, e, &len);
