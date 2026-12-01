@@ -18,7 +18,7 @@
 const char *
 uptime([[maybe_unused]] const char *unused)
 {
-	uintmax_t h, m;
+	intmax_t h, m;
 	struct timespec uptime;
 
 	if (clock_gettime(UPTIME_FLAG, &uptime) < 0) {
@@ -29,5 +29,5 @@ uptime([[maybe_unused]] const char *unused)
 	h = uptime.tv_sec / 3600;
 	m = uptime.tv_sec % 3600 / 60;
 
-	return bprintf("%juh %jum", h, m);
+	return bprintf("%jdh %jdm", h, m);
 }
