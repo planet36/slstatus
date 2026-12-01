@@ -23,6 +23,9 @@
 	#include <linux/genetlink.h>
 	#include <linux/nl80211.h>
 
+	/* The ifindex attribute payload is 4 bytes, and the requests copy an int into it */
+	static_assert(sizeof(int) == sizeof(uint32_t));
+
 	static int nlsock = -1;
 	static uint32_t seq = 1;
 	static char resp[4096 + 1];
