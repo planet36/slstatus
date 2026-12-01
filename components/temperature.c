@@ -2,6 +2,7 @@
 #include "../slstatus.h"
 #include "../util.h"
 
+#include <math.h>
 #include <stddef.h>
 
 #if defined(__linux__)
@@ -10,12 +11,13 @@
 	const char *
 	temp(const char *file)
 	{
-		uintmax_t temp;
+		intmax_t temp;
 
-		if (pscanf(file, "%ju", &temp) != 1)
+		if (pscanf(file, "%jd", &temp) != 1)
 			return NULL;
 
-		return bprintf("%0.f", temp / 1000.0);
+		/* millidegree celsius to celsius */
+		return bprintf("%ld", lround(temp / 1000.0));
 	}
 #elif defined(__OpenBSD__)
 	#include <err.h>
@@ -44,12 +46,11 @@
 			return NULL;
 		}
 
-		/* kelvin to celsius */
-		return bprintf("%.0f", (temp.value-273150000) / 1E6);
+		/* microkelvin to celsius */
+		return bprintf("%ld", lround((temp.value - 273150000) / 1E6));
 	}
 #elif defined(__FreeBSD__)
 	#include <stdio.h>
-	#include <stdlib.h>
 	#include <sys/sysctl.h>
 
 	#define ACPI_TEMP "hw.acpi.thermal.%s.temperature"
@@ -67,7 +68,7 @@
 				|| !len)
 			return NULL;
 
-		/* kelvin to decimal celcius */
-		return bprintf("%.0f", (temp - 2731) / 10.0);
+		/* decikelvin to celsius */
+		return bprintf("%ld", lround((temp - 2731) / 10.0));
 	}
 #endif
