@@ -126,7 +126,7 @@ static_assert(METER_WIDTH > 0, "METER_WIDTH must be > 0");
 
 			timeleft = (double)charge_now / current_now;
 			h = timeleft;
-			m = (uintmax_t)(timeleft - h) * 60;
+			m = (timeleft - h) * 60;
 
 			return bprintf("%juh %02jum", h, m);
 		}
