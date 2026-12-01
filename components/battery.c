@@ -14,6 +14,7 @@ static_assert(METER_WIDTH > 0, "METER_WIDTH must be > 0");
 /*
  * https://www.kernel.org/doc/html/latest/power/power_supply_class.html
  */
+	#include <inttypes.h>
 	#include <limits.h>
 	#include <stdint.h>
 	#include <unistd.h>
@@ -101,7 +102,7 @@ static_assert(METER_WIDTH > 0, "METER_WIDTH must be > 0");
 	const char *
 	battery_remaining(const char *bat)
 	{
-		uintmax_t charge_now, current_now, m, h;
+		intmax_t charge_now, current_now, m, h;
 		double timeleft;
 		char path[PATH_MAX], state[13];
 
@@ -112,23 +113,24 @@ static_assert(METER_WIDTH > 0, "METER_WIDTH must be > 0");
 
 		if (!pick(bat, POWER_SUPPLY_CHARGE, POWER_SUPPLY_ENERGY, path,
 		          sizeof(path)) ||
-		    pscanf(path, "%ju", &charge_now) != 1)
+		    pscanf(path, "%jd", &charge_now) != 1)
 			return NULL;
 
 		if (!strcmp(state, "Discharging")) {
 			if (!pick(bat, POWER_SUPPLY_CURRENT, POWER_SUPPLY_POWER, path,
 			          sizeof(path)) ||
-			    pscanf(path, "%ju", &current_now) != 1)
+			    pscanf(path, "%jd", &current_now) != 1)
 				return NULL;
 
 			if (current_now == 0)
 				return NULL;
 
-			timeleft = (double)charge_now / current_now;
+			/* some drivers report a negative current while discharging */
+			timeleft = (double)charge_now / imaxabs(current_now);
 			h = timeleft;
 			m = (timeleft - h) * 60;
 
-			return bprintf("%juh %02jum", h, m);
+			return bprintf("%jdh %02jdm", h, m);
 		}
 
 		return "";
