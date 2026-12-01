@@ -7,6 +7,6 @@
 const char *
 counter([[maybe_unused]] const char *unused)
 {
-	static uintmax_t i;
-	return bprintf("%ju", i++);
+	static intmax_t i;
+	return bprintf("%jd", i++);
 }
