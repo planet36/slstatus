@@ -164,7 +164,7 @@
 			.nla_type = NL80211_ATTR_IFINDEX,
 		}, sizeof(struct nlattr));
 		p += NLA_HDRLEN;
-		memcpy(p, &(uint32_t){idx}, 4);
+		memcpy(p, &idx, sizeof(idx));
 
 		if (send(nlsock, req, sizeof(req), 0) != sizeof(req)) {
 			warn("send 'AF_NETLINK'");
@@ -221,7 +221,7 @@
 			.nla_type = NL80211_ATTR_IFINDEX,
 		}, sizeof(struct nlattr));
 		p += NLA_HDRLEN;
-		memcpy(p, &(uint32_t){idx}, 4);
+		memcpy(p, &idx, sizeof(idx));
 
 		if (send(nlsock, req, sizeof(req), 0) != sizeof(req)) {
 			warn("send 'AF_NETLINK'");
