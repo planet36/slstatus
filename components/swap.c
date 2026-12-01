@@ -16,7 +16,7 @@ static_assert(HIST_WIDTH > 0, "HIST_WIDTH must be > 0");
 #define METER_WIDTH 10
 static_assert(METER_WIDTH > 0, "METER_WIDTH must be > 0");
 
-static uintmax_t free_bytes, total_bytes, used_bytes;
+static intmax_t free_bytes, total_bytes, used_bytes;
 
 #if defined(__linux__)
 /*
@@ -30,7 +30,7 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 	static int
 	update_swap_info()
 	{
-		uintmax_t swaptotal, swapfree;
+		intmax_t swaptotal, swapfree;
 
 		if (pscanf("/proc/meminfo",
 		              "MemTotal: %*s kB\n" // discard
@@ -47,8 +47,8 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 		              "Inactive(file): %*s kB\n" // discard
 		              "Unevictable: %*s kB\n" // discard
 		              "Mlocked: %*s kB\n" // discard
-		              "SwapTotal: %ju kB\n"
-		              "SwapFree: %ju kB\n",
+		              "SwapTotal: %jd kB\n"
+		              "SwapFree: %jd kB\n",
 		              &swaptotal, &swapfree) != 2)
 			return -1;
 
@@ -94,8 +94,8 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 		used_bytes = 0;
 
 		for (i = 0; i < rnswap; i++) {
-			total_bytes += sep[i].se_nblks >> 1;
-			used_bytes += sep[i].se_inuse >> 1;
+			total_bytes += sep[i].se_nblks / 2;
+			used_bytes += sep[i].se_inuse / 2;
 		}
 
 		total_bytes *= 1024;
@@ -139,8 +139,8 @@ static uintmax_t free_bytes, total_bytes, used_bytes;
 		total = swap_info[0].ksw_total;
 		used = swap_info[0].ksw_used;
 
-		total_bytes = total * getpagesize();
-		used_bytes = used * getpagesize();
+		total_bytes = (intmax_t)total * getpagesize();
+		used_bytes = (intmax_t)used * getpagesize();
 		free_bytes = total_bytes - used_bytes;
 
 		return 0;
