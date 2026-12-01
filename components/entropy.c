@@ -12,12 +12,12 @@
 	const char *
 	entropy([[maybe_unused]] const char *unused)
 	{
-		uintmax_t num;
+		intmax_t num;
 
-		if (pscanf(ENTROPY_AVAIL, "%ju", &num) != 1)
+		if (pscanf(ENTROPY_AVAIL, "%jd", &num) != 1)
 			return NULL;
 
-		return bprintf("%ju", num);
+		return bprintf("%jd", num);
 	}
 #elif defined(__OpenBSD__) | defined(__FreeBSD__)
 	const char *
